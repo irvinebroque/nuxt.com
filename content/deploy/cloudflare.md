@@ -21,13 +21,24 @@ Connect your GitHub or GitLab repository with [Workers Builds](https://developer
 
 When connecting a repository without a Workers configuration file, Workers Builds runs [automatic project configuration](https://developers.cloudflare.com/workers/framework-guides/automatic-configuration/) to detect Nuxt, open a pull request with the generated configuration, and deploy automatically on every push.
 
-To configure build settings manually, set the build command to `npx nuxt build` (with `NITRO_PRESET=cloudflare_module` or `nitro.preset: 'cloudflare_module'`) and the deploy command to `npx wrangler deploy`.
+For a Nitro project with Wrangler, set the build command to `npx nuxt build` (with `NITRO_PRESET=cloudflare_module` or `nitro.preset: 'cloudflare_module'`) and the deploy command to `npx wrangler deploy`.
 
 ### Full-Stack SSR (CLI)
 
-To deploy an existing Nuxt project without manually authoring configuration files, run `wrangler deploy` (or `wrangler setup` to review changes first) — Wrangler automatically detects Nuxt, configures the Cloudflare Workers preset, and deploys your application:
+If your app uses `server/api`, `server/routes`, `server/middleware`, or `server/plugins`, use Nitro with Wrangler as described below. Nuxt's Vite server builder does not support these directories.
+
+For Nuxt 4.7+ projects without these directories or an existing Workers configuration, the [Cloudflare CLI (`cf`)](https://developers.cloudflare.com/cf/) can set up the Cloudflare Vite plugin and Nuxt's Vite server builder:
 
 ```bash [Terminal]
+npx cf@latest init .
+npx cf auth login
+npx cf deploy
+```
+
+To deploy an existing Nitro project without manually authoring configuration files, run `wrangler deploy` (or `wrangler setup` to review changes first). Wrangler has its own sign-in and automatically detects Nuxt and configures the Cloudflare Workers preset:
+
+```bash [Terminal]
+npx wrangler login
 npx wrangler deploy
 ```
 
@@ -37,7 +48,7 @@ To scaffold a new Nuxt project pre-configured for Cloudflare Workers:
 npm create cloudflare@latest -- my-nuxt-app --framework=nuxt
 ```
 
-For explicit Nitro configuration — including local Cloudflare binding emulation in `nuxt dev` (`compatibilityDate` of `2025-07-17` or later) and automatic generation of `.output/server/wrangler.json` — configure the `cloudflare_module` preset in `nuxt.config.ts`:
+For explicit Nitro configuration — including local Cloudflare binding emulation in `nuxt dev` (install `wrangler` as a dev dependency and use a `compatibilityDate` of `2025-07-15` or later) and automatic generation of `.output/server/wrangler.json` — configure the `cloudflare_module` preset in `nuxt.config.ts`:
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -70,10 +81,11 @@ For statically generated sites (`nuxt generate`), you can deploy `.output/public
 
 ```bash [Terminal]
 npx nuxt generate
-npx cf deploy .output/public
+npx cf@latest auth login
+npx cf@latest deploy .output/public
 ```
 
-To customize the Worker name, custom domains, or asset routing (such as `404-page` or `single-page-application` for `ssr: false` SPAs), add an optional [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) file (requires `"type": "module"` in `package.json` and `cf` installed as a devDependency):
+To customize the Worker name, custom domains, or asset routing (such as `404-page` or `single-page-application` for `ssr: false` SPAs), add an optional [`cloudflare.config.ts`](https://developers.cloudflare.com/cf/projects/cloudflare-config/) file. Install `cf` with `npm install -D cf@latest` and set `"type": "module"` in `package.json`:
 
 ```ts [cloudflare.config.ts]
 import { defineConfig } from 'cf/config'
@@ -199,9 +211,9 @@ Head over to the **Cloudflare CLI (`cf`) documentation** to learn more about `cf
 ::
 
 ::read-more{to="https://v2.nitro.build/deploy/providers/cloudflare" target="_blank"}
-Head over **Nitro documentation** to learn more about the Cloudflare deployment preset.
+Head over to the **Nitro documentation** to learn more about the Cloudflare deployment preset.
 ::
 
 ::read-more{to="https://developers.cloudflare.com/pages/framework-guides/deploy-a-nuxt-site/#use-bindings-in-your-nuxt-application" target="_blank"}
-Head over **CloudFlare Pages** documentation to learn more about it.
+Head over to the **Cloudflare Pages** documentation to learn more about it.
 ::
